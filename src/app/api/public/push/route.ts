@@ -1,3 +1,5 @@
+import {websiteDb} from "@/lib/website-db";
+import {setDevice} from "@/lib/website-devices";
 import { NextResponse } from "next/server";
 import { portalMemberId } from "@/lib/portal-member";
 import { isValidPushSubscription } from "@/lib/push-subscription";
@@ -17,6 +19,8 @@ export async function POST(request:Request) {
   const body = await request.json().catch(()=>null);
   if (!isValidPushSubscription(body?.subscription)) return new Response(null,{status:400});
   const {endpoint,keys} = body.subscription;
+  const db=websiteDb();
+  if(db)return new Response(null,{status:await setDevice(db,id,endpoint,keys,body.action)});
   if (body.action === "off") {
     await prisma.portalPushDevice.deleteMany({where:{endpoint,memberId:id}});
   } else if (body.action === "on") {

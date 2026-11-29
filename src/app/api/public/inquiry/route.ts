@@ -150,6 +150,7 @@ export async function POST(request: NextRequest) {
     const rawKey = (rawBody as Record<string, unknown>).requestKey;
     const requestKey = typeof rawKey === "string" && /^[a-z0-9-]{36}$/i.test(rawKey) ? rawKey : null;
     const titlesMap: Record<string, string> = {
+      FINISHING: "استشارة تشطيب",
       CONSULTATION: "حجز استشارة عقارية",
       VIEWING: "طلب معاينة وحدة",
       SELL_UNIT: "طلب عرض وبيع وحدة",

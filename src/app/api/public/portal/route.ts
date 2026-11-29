@@ -1,3 +1,5 @@
+import {websiteDb} from "@/lib/website-db";
+import {authenticateWebsite,changeChoice} from "@/lib/website-account";
 import { NextRequest, NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/db";
@@ -14,16 +16,19 @@ export async function POST(request: NextRequest) {
   const data = await request.json().catch(() => null);
   if (!data || typeof data !== "object") return new NextResponse(null, { status: 400 });
   const response = NextResponse.json({ ok: true }, { headers: { "Cache-Control": "no-store" } });
+  const db=websiteDb();
   if (data.action === "logout") { response.cookies.delete("darak-visitor"); return response; }
   if (["alerts-on", "alerts-off", "alerts-read", "favorite", "unfavorite"].includes(data.action)) {
     const id = await portalMemberId();
     if (!id) return new NextResponse(null, {status:401});
     if (data.action.startsWith("alerts-")) {
+      if(db){await db.prepare("UPDATE portal_members SET alerts_since=? WHERE id=?"+(data.action==="alerts-read"?" AND alerts_since IS NOT NULL":"")).bind(data.action==="alerts-off"?null:new Date().toISOString(),id).run();return response;}
       await prisma.portalMember.updateMany({where:{id, ...(data.action === "alerts-read" ? { alertsSince: {not:null} } : {})},
         data:{alertsSince:data.action === "alerts-off" ? null : new Date()}});
       return response;
     }
     if (typeof data.propertyId !== "string" || data.propertyId.length > 64) return new NextResponse(null,{status:400});
+    if(db){const status=await changeChoice(db,id,"favorite",data.propertyId,data.action==="favorite");return status===200?response:new NextResponse(null,{status});}
     return prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(829007::int, hashtext(${id}))`;
       const member = await tx.portalMember.findUnique({where:{id},select:{favorites:true}});
@@ -52,6 +57,7 @@ export async function POST(request: NextRequest) {
     }
     const query = clean.toString();
     if (!query) return new NextResponse(null,{status:400});
+    if(db){const status=await changeChoice(db,id,"search",query,data.action==="save");return status===200?response:new NextResponse(null,{status});}
     return prisma.$transaction(async tx => {
       await tx.$executeRaw`SELECT pg_advisory_xact_lock(829007::int, hashtext(${id}))`;
       const member = await tx.portalMember.findUnique({ where: { id }, select: { savedSearches: true } });
@@ -71,7 +77,7 @@ export async function POST(request: NextRequest) {
       data.password.length < 10 || new TextEncoder().encode(data.password).length > 72) return new NextResponse(null,{status:400});
   const attemptKey = "portal:" + email;
   const ip = request.headers.get("cf-connecting-ip")?.slice(0,45) || "unknown";
-  const result = await prisma.$transaction(async tx => {
+  const result = db ? await authenticateWebsite(db,email,data.password,ip,data.action==="register") : await prisma.$transaction(async tx => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(829008::int, hashtext(${ip}))`;
     const since = new Date(Date.now()-600000);
     const count = await tx.loginAttempt.count({where:{createdAt:{gte:since},OR:[{email:attemptKey},{ip:"portal:"+ip}]}});

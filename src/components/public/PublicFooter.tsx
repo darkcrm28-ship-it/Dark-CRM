@@ -1,13 +1,15 @@
 "use client";
 
 import { useSiteText, usePublicSite, SiteLink as Link } from "@/components/public/PublicSiteContent";
+import {visitorTools} from "@/lib/public-tools";
+import {sections} from "@/lib/editorial-sections";
 import React from "react";
 
 import { Building2, MapPin, Phone, MessageCircle, ShieldCheck } from "lucide-react";
 
 export default function PublicFooter() {
   const text = useSiteText(true);
-  const { contact } = usePublicSite();
+  const { contact,locale } = usePublicSite();
   return (
     <footer className="public-unified-footer">
       <div className="portal-container footer-content-grid">
@@ -34,6 +36,7 @@ export default function PublicFooter() {
           <Link href="/portfolio" className="footer-nav-link">{text("footer.text7")}</Link>
           <Link href="/sell" className="footer-nav-link">{text("footer.text8")}</Link>
           <Link href="/contact" className="footer-nav-link">{text("footer.text9")}</Link>
+          {Object.entries({...visitorTools,...sections}).map(([path,title])=><Link key={path} href={`/${locale}/${path}`} className="footer-nav-link">{title[locale==="en"?1:0]}</Link>)}
         </div>
 
         {/* Services Col */}

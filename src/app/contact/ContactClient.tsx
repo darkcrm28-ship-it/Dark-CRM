@@ -1,6 +1,6 @@
 "use client";
 
-import { useSiteText, usePublicHeroStyle, publicWhatsAppLink, SiteLink as Link } from "@/components/public/PublicSiteContent";
+import { usePublicSite, useSiteText, usePublicHeroStyle, publicWhatsAppLink, SiteLink as Link } from "@/components/public/PublicSiteContent";
 import React, { useState } from "react";
 
 import {
@@ -20,6 +20,7 @@ import PublicFooter from "@/components/public/PublicFooter";
 
 export default function ContactClient() {
   const text = useSiteText();
+  const useLocaleEnglish = usePublicSite().locale==="en";
   const heroStyle = usePublicHeroStyle();
   const phone = text("details.phone");
   const email = text("details.email");
@@ -34,6 +35,8 @@ export default function ContactClient() {
     notes: "",
   });
 
+  React.useEffect(()=>{if(new URLSearchParams(window.location.search).get("service")==="finishing")
+    setFormData(previous=>({...previous,serviceType:"FINISHING"}));},[]);
   const requestKey = React.useRef("");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -210,6 +213,7 @@ export default function ContactClient() {
                   >
                     <option value="CONSULTATION">{text("form.text6")}</option>
                     <option value="VIEWING">{text("form.text7")}</option>
+                    <option value="FINISHING">{useLocaleEnglish ? "Finishing consultation" : "استشارة تشطيب"}</option>
                     <option value="CONTACT">{text("form.text8")}</option>
                   </select>
                 </div>

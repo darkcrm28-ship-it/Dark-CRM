@@ -12,7 +12,7 @@ import { initializeWebsiteContent } from "../src/lib/website-content";
 import { deliverWebsiteAudit, deliverWebsiteLeads } from "../src/lib/website-delivery";
 import { publishWebsiteChanges } from "../src/lib/website-publication";
 import type { WebsiteDatabase } from "../src/lib/website-db";
-import { deliverPortalAlerts } from "../src/lib/portal-push";
+import { sendWebsiteAlerts } from "../src/lib/website-devices";
 import { runJobBatch } from "../src/lib/background-jobs";
 
 export interface ScheduledController {
@@ -96,7 +96,7 @@ const worker = {
       `[Cron Trigger] Fired at ${new Date(controller.scheduledTime).toISOString()} ` +
         `with pattern "${controller.cron}"`
     );
-    ctx.waitUntil(Promise.all([runScheduledJobs(), deliverPortalAlerts(), publishWebsiteChanges(env.WEBSITE_DB), deliverWebsiteLeads(env.WEBSITE_DB), deliverWebsiteAudit(env.WEBSITE_DB), initializeWebsiteContent(env.WEBSITE_DB)]));
+    ctx.waitUntil(Promise.all([runScheduledJobs(), sendWebsiteAlerts(env.WEBSITE_DB), publishWebsiteChanges(env.WEBSITE_DB), deliverWebsiteLeads(env.WEBSITE_DB), deliverWebsiteAudit(env.WEBSITE_DB), initializeWebsiteContent(env.WEBSITE_DB)]));
   },
 };
 

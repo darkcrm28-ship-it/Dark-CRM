@@ -1,0 +1,15 @@
+.intro{position:fixed;inset:0;z-index:1000;background:#faf9f6;display:grid;place-items:center;animation:exit 280ms 2s both;pointer-events:none}
+.intro button{pointer-events:auto;position:absolute;inset-inline-end:2rem;bottom:2rem;padding:.7rem 1.25rem;border:1px solid #897552;color:#204442;background:white;border-radius:2rem}
+.scene{position:relative;width:220px;height:210px;perspective:700px}
+.building{position:absolute;inset:35px;transform-style:preserve-3d;transform:rotateX(-16deg) rotateY(-34deg);animation:hide 350ms .93s both}
+.floor{position:absolute;width:140px;height:26px;transform-style:preserve-3d;animation:assemble 480ms backwards}
+.floor i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,#e7deca 0 10px,#406462 10px 29px);border:2px solid #c8b491;transform:translateZ(36px)}
+.floor i:nth-child(2){width:72px;transform-origin:left;transform:translateX(140px) translateZ(36px) rotateY(90deg)}
+.floor i:nth-child(3){height:72px;background:#e9e2d4;transform-origin:top;transform:translateZ(36px) rotateX(90deg)}
+.brand,.brand span{position:absolute;inset:0}
+.brand span{background:url(/images/darak-brand.webp) center/contain no-repeat;animation:join 480ms backwards}
+@keyframes assemble{from{transform:translateY(-48px);opacity:0}}
+@keyframes hide{to{opacity:0;transform:rotateX(-12deg) rotateY(-12deg) scale(.87)}}
+@keyframes join{from{transform:translateY(20px) rotateY(55deg);opacity:0}}
+@keyframes exit{to{opacity:0}}
+@media(prefers-reduced-motion:reduce){.intro{display:none}}

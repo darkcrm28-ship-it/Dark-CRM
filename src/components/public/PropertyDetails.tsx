@@ -44,7 +44,7 @@ export default function PropertyDetails({ property, images }: { property: Public
       </details>
       <span role="status">{shareStatus}</span>
       {images.length > 0 && <figure>
-        <img className="darak-property-photo" src={images[photo]} alt={title + " " + (photo + 1)} />
+        <div className="darak-watermarked"><img draggable={false} className="darak-property-photo" src={images[photo]} alt={title + " " + (photo + 1)} /><span aria-hidden="true">DARAK</span></div>
         {images.length > 1 && <figcaption>{images.map((_, i) => <button key={i} aria-pressed={photo === i} aria-label={(en ? "Photo " : "صورة ") + (i + 1)} onClick={() => setPhoto(i)}>{i+1}</button>)}</figcaption>}
       </figure>}
       <strong>{property.purpose === "RENT" ? (en ? "Monthly rent" : "الإيجار الشهري") : (en ? "Total price" : "السعر الإجمالي")} · {property.price ? property.price.toLocaleString(en ? "en-EG" : "ar-EG") + (en ? " EGP" : " ج.م") : en ? "On request" : "عند الطلب"}</strong>

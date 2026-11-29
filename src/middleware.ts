@@ -1,3 +1,5 @@
+import {isVisitorTool,publicShortcuts} from "./lib/public-tools";
+import {editorialPath} from "./lib/editorial-sections";
 import { publicLocalePath } from "./lib/public-locale-path";
 
 import { NextRequest, NextResponse } from "next/server";
@@ -25,6 +27,13 @@ export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   const localized = publicLocalePath(pathname);
+  const shortcut=localized?.path ?? pathname;
+  if(Object.hasOwn(publicShortcuts,shortcut)){
+    const next=new URL(publicShortcuts[shortcut],request.url);
+    request.nextUrl.searchParams.forEach((value,key)=>{if(!next.searchParams.has(key))next.searchParams.set(key,value);});
+    if(localized)next.pathname="/"+localized.locale+next.pathname;
+    return NextResponse.redirect(next);
+  }
   if (localized) {
     const url = request.nextUrl.clone();
     url.pathname = localized.path;
@@ -39,7 +48,7 @@ export async function middleware(request: NextRequest) {
   // share mechanism exists, share pages must be served only to authenticated
   // sessions. A bare UUID is not an authorization mechanism.
   if (
-    publicExactRoutes.includes(pathname) ||
+    publicExactRoutes.includes(pathname) || isVisitorTool(pathname.slice(1)) || editorialPath(pathname) ||
     pathname === "/properties" ||
     pathname.startsWith("/properties/") ||
     pathname === "/portfolio" ||

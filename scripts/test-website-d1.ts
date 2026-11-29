@@ -12,11 +12,36 @@ async function main() {
   const mf = new Miniflare(convertV4MiniflareOptions({workers:[{name:"test",modules:true,script:"export default {fetch(){return new Response()}}",d1Databases:["WEBSITE_DB"]}]}));
   try {
     const db = await mf.getD1Database("WEBSITE_DB","test") as unknown as WebsiteDatabase;
-    for (const name of ["0001_website","0002_lead_rate"]) {
+    for (const name of ["0001_website","0002_lead_rate","0003_finishing_updates","0004_portal"]) {
       const sql=readFileSync("d1/migrations/"+name+".sql","utf8");
       await db.batch(sql.split(";").map(s=>s.trim()).filter(Boolean).map(s=>db.prepare(s)));
     }
     const id="fixture",listing={id,status:"AVAILABLE" as const,purpose:"RENT" as const,price:8500,zone:"التجمع الخامس",bedrooms:3};
+    const {authenticateWebsite,changeChoice,websiteMember}=await import("../src/lib/website-account");
+    const {setDevice}=await import("../src/lib/website-devices");
+    const {articles,saveArticle}=await import("../src/lib/editorial");
+    const account=await authenticateWebsite(db,"fixture@example.test","passphrase-for-fixture","test",true);
+    assert.ok(account.id);
+    assert.equal((await authenticateWebsite(db,"fixture@example.test","wrong-password","test",false)).status,401);
+    assert.equal((await authenticateWebsite(db,"fixture@example.test","passphrase-for-fixture","test",false)).id,account.id);
+    assert.equal(await changeChoice(db,account.id,"search","purpose=RENT",true),200);
+    assert.deepEqual((await websiteMember(db,account.id))?.savedSearches,["purpose=RENT"]);
+    const keys={p256dh:"fixture",auth:"fixture"};
+    assert.equal(await setDevice(db,account.id,"fixture",keys,"on"),204);
+    assert.equal(await setDevice(db,account.id,"fixture",keys,"off"),204);
+    const article={title:"Fixture",summary:"",body:"Draft",image:"",revision:0};
+    assert.ok(await saveArticle(db,"news/item","ar",article,false));
+    assert.equal((await articles(db,"news","ar","item")).length,0);
+    assert.ok(await saveArticle(db,"news/item","ar",{...article,revision:1},true));
+    assert.equal((await articles(db,"news","ar","item"))[0].title,"Fixture");
+    assert.equal((await articles(db,"news","en","item")).length,0);
+    assert.equal(await saveArticle(db,"news/item","ar",article,true),false);
+    console.log("PASS D1 account login, saved searches, push subscription and language-specific publishing");
+    const project={...article,projectId:"project-one"};
+    assert.ok(await saveArticle(db,"projects/project-one","ar",project,true));
+    assert.equal((await articles(db,"projects","ar","project-one"))[0].title,"Fixture");
+    assert.ok(await saveArticle(db,"projects/project-one","ar",{...project,revision:1},false));
+    assert.equal((await articles(db,"projects","ar","project-one")).length,0);
     const params=new URLSearchParams("purpose=RENT&q=New+Cairo&budget=9000&rooms=3");
     await applyPublication(db,id,1,listing,"2026-01-01");
     assert.equal((await websiteCatalog(db,params,1,8)).total,1);

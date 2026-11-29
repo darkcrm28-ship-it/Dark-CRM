@@ -2155,3 +2155,6 @@
 .darak-search-assistant button {width:auto;background:#364e3d;color:white;}
 .darak-share-links {margin-block:12px;}
 .darak-share-links a {display:inline-block;margin-inline-end:14px;padding:8px 0;text-decoration:underline;}
+
+.darak-watermarked { position:relative; }
+.darak-watermarked span { position:absolute; bottom:1rem; inset-inline-end:1rem; color:white; background:#183532a6; padding:.32rem .7rem; letter-spacing:.16em; border-radius:.35rem; pointer-events:none; }
