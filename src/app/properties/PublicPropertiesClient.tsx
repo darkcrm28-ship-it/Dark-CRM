@@ -143,7 +143,7 @@ export default function PublicPropertiesClient({
     if (minSize) params.set("minSize", minSize);
     if (finishing) params.set("finishing", finishing);
     if (deliveryMonth) params.set("deliveryMonth", deliveryMonth);
-    if (sort && purpose) params.set("sort", sort);
+    if (sort && (purpose || sort.startsWith("size-"))) params.set("sort", sort);
     if (purpose) params.set("purpose", purpose);
     if (purpose && Number(budget) > 0) params.set("budget", budget);
     if (searchQuery.trim()) params.set("q", searchQuery.trim());
@@ -297,13 +297,15 @@ export default function PublicPropertiesClient({
             <label className="filter-select-wrap">{en ? "Handover month" : "شهر الاستلام"}
               <input type="month" className="catalog-select" value={deliveryMonth} onChange={e => setDeliveryMonth(e.target.value)} />
             </label>
-            {purpose && <label className="filter-select-wrap">{en ? "Sort by" : "الترتيب"}
+            <label className="filter-select-wrap">{en ? "Sort by" : "الترتيب"}
               <select className="catalog-select" value={sort} onChange={e => setSort(e.target.value)}>
                 <option value="">{en ? "Newest" : "الأحدث"}</option>
-                <option value="asc">{en ? "Lowest price" : "الأقل سعرًا"}</option>
-                <option value="desc">{en ? "Highest price" : "الأعلى سعرًا"}</option>
+                {purpose && <option value="asc">{en ? "Lowest price" : "الأقل سعرًا"}</option>}
+                {purpose && <option value="desc">{en ? "Highest price" : "الأعلى سعرًا"}</option>}
+                <option value="size-asc">{en?"Smallest area":"الأصغر مساحة"}</option>
+                <option value="size-desc">{en?"Largest area":"الأكبر مساحة"}</option>
               </select>
-            </label>}
+            </label>
             {purpose && <label className="filter-select-wrap">{purpose === "RENT" ? (en ? "Maximum monthly rent (EGP)" : "أقصى إيجار شهري بالجنيه") : (en ? "Maximum total price (EGP)" : "أقصى سعر إجمالي بالجنيه")}
               <input className="catalog-select" type="number" min="1" value={budget} onChange={e => setBudget(e.target.value)} />
             </label>}

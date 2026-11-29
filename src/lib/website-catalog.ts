@@ -21,7 +21,7 @@ export function websiteFilters(params: URLSearchParams) {
   if (q) {
     const area = matchPublicArea(q);
     const terms = area ? [...new Set([q,area.ar,area.en,...area.aliases])] : [q];
-    const fields = ["zone", "json_extract(public_json,'$.title')", "json_extract(public_json,'$.projectName')"];
+    const fields = ["'DK-' || substr(crm_id,1,6)", "zone", "json_extract(public_json,'$.title')", "json_extract(public_json,'$.projectName')"];
     const parts = terms.flatMap(term => fields.map(field => {
       values.push(term);
       return "instr(lower("+field+"),lower(?)) > 0";
@@ -48,7 +48,7 @@ export async function websiteCatalog(db: WebsiteDatabase, params: URLSearchParam
   const {clause,values} = websiteFilters(params);
   const sort = params.get("sort");
   const byPrice = ["SALE","RENT"].includes(params.get("purpose") || "") && (sort === "asc" || sort === "desc");
-  const order = (byPrice ? "public_price IS NULL, public_price "+sort+", " : "")+"published_at DESC, crm_id DESC";
+  const order = ((sort==="size-asc" || sort==="size-desc") ? "area IS NULL, area "+(sort==="size-asc"?"ASC":"DESC")+", " : byPrice ? "public_price IS NULL, public_price "+sort+", " : "")+"published_at DESC, crm_id DESC";
   const rows = db.prepare("SELECT public_json FROM public_listings WHERE "+clause+" ORDER BY "+order+" LIMIT ? OFFSET ?").bind(...values,pageSize,(page-1)*pageSize);
   const count = db.prepare("SELECT COUNT(*) AS total FROM public_listings WHERE "+clause).bind(...values);
   const [items,counts] = await db.batch([rows,count]) as [{results:ListingRow[]},{results:{total:number}[]}];

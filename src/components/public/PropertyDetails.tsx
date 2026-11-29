@@ -1,14 +1,20 @@
 "use client";
 
-import { useState } from "react";
+import type {PropertyMedia} from "@/lib/property-media";
+import { useEffect,useState } from "react";
 import type { PublicListingDto } from "@/lib/public-listings";
 import PublicHeader from "./PublicHeader";
 import PublicFooter from "./PublicFooter";
 import ViewingRequest from "./ViewingRequest";
 import { SiteLink, usePublicSite } from "./PublicSiteContent";
 
-export default function PropertyDetails({ property, images }: { property: PublicListingDto; images: string[] }) {
+export default function PropertyDetails({ property, images,media,recent,similar }: { property: PublicListingDto; images: string[];media:PropertyMedia|null; recent:{id:string;title:string|null}[]; similar:{id:string;title:string|null}[] }) {
   const en = usePublicSite().locale === "en";
+  useEffect(()=>{
+    const value=document.cookie.split("; ").find(c=>c.startsWith("darak-recent="))?.slice("darak-recent=".length) || "";
+    const ids=[property.id,...value.split(",").filter(id=>id!==property.id && /^[a-zA-Z0-9-]{1,64}$/.test(id))].slice(0,5);
+    document.cookie="darak-recent="+ids.join(",")+"; Path=/; Max-Age=2592000; SameSite=Lax";
+  },[property.id]);
   const [photo, setPhoto] = useState(0);
   const [shareStatus, setShareStatus] = useState("");
   const title = property.title || property.projectName || (en ? "Property" : "وحدة عقارية");
@@ -50,7 +56,12 @@ export default function PropertyDetails({ property, images }: { property: Public
       <strong>{property.purpose === "RENT" ? (en ? "Monthly rent" : "الإيجار الشهري") : (en ? "Total price" : "السعر الإجمالي")} · {property.price ? property.price.toLocaleString(en ? "en-EG" : "ar-EG") + (en ? " EGP" : " ج.م") : en ? "On request" : "عند الطلب"}</strong>
       <dl>{specs.filter(([,value]) => value != null).map(([label,value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}</dl>
       {property.description && <p>{property.description}</p>}
+      {media?.floorPlan && <p><a href={media.floorPlan} target="_blank" rel="noopener noreferrer">{en?"Open the floor plan":"عرض المخطط"}</a></p>}
+      {media?.video && <video controls preload="none" style={{width:"100%"}} src={media.video}/>}
+      {media?.tour && <p><a href={media.tour} target="_blank" rel="noopener noreferrer">{en?"Start the 360° tour":"افتح الجولة الافتراضية ٣٦٠°"}</a></p>}
+      {media?.schedule && <section><h2>{en?"Payment plan":"خطة السداد"}</h2><p style={{whiteSpace:"pre-line"}}>{media.schedule}</p></section>}
       <ViewingRequest id={property.id} />
+      {[{title:en?"Similar homes":"عقارات مشابهة",rows:similar},{title:en?"Recently viewed":"شاهدتها مؤخرًا",rows:recent}].map(group=>group.rows.length>0 && <section key={group.title}><h2>{group.title}</h2><ul>{group.rows.map(row=><li key={row.id}><SiteLink href={"/properties/"+row.id}>{row.title || "DK-"+row.id.slice(0,6).toUpperCase()}</SiteLink></li>)}</ul></section>)}
     </main>
     <PublicFooter />
   </div>;

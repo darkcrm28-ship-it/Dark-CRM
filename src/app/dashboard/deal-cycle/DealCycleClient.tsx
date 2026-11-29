@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useCallback, useState } from "react";
 
 type Option = { id: string; label: string };
@@ -515,7 +517,7 @@ export default function DealCycleClient({
                         <td>{row.type}</td>
                         <td>{CONTRACT_STATUS[row.status] || row.status}</td>
                         <td>{money(terms.finalPrice as string | number | undefined)}</td>
-                        <td>{row.deal ? <a href="/dashboard/deals">{row.deal.status}</a> : "—"}</td>
+                        <td>{row.deal ? <Link href="/dashboard/deals">{row.deal.status}</Link> : "—"}</td>
                         <td>
                           <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
                             {canWrite && row.status === "DRAFT" && (

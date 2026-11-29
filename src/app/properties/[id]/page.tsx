@@ -1,3 +1,6 @@
+import {cookies} from "next/headers";
+import {websiteDb} from "@/lib/website-db";
+import {validMedia} from "@/lib/property-media";
 import { getApprovedPublicListing } from "@/lib/public-listings";
 import { notFound } from "next/navigation";
 import PropertyDetails from "@/components/public/PropertyDetails";
@@ -45,5 +48,13 @@ export default async function PublicPropertyDetailPage({
     }
   }
 
-  return <PublicSiteContent value={site}><PropertyDetails property={property} images={images} /></PublicSiteContent>;
+  const db=websiteDb();
+  const row=db && await db.prepare("SELECT value_json FROM site_settings WHERE key=?").bind("media:"+id).first<{value_json:string}>();
+  const media=row ? JSON.parse(row.value_json) : null;
+  const history=((await cookies()).get("darak-recent")?.value || "").split(",").filter(value=>/^[a-zA-Z0-9-]{1,64}$/.test(value) && value!==id).slice(0,4);
+  type Preview = {id:string;title:string|null};
+  const preview="SELECT crm_id AS id, coalesce(json_extract(public_json,'$.title'),json_extract(public_json,'$.projectName')) AS title FROM public_listings WHERE source_version>0 ";
+  const recent=db && history.length ? (await db.prepare(preview+"AND crm_id IN ("+history.map(()=>"?").join(",")+")").bind(...history).all<Preview>()).results.sort((a,b)=>history.indexOf(a.id)-history.indexOf(b.id)) : [];
+  const similar=db ? (await db.prepare(preview+"AND crm_id<>? AND purpose=? AND (zone=? OR unit_type=?) ORDER BY (zone=?) DESC,published_at DESC LIMIT 3").bind(id,property.purpose,property.zone??null,property.unitType??null,property.zone??null).all<Preview>()).results : [];
+  return <PublicSiteContent value={site}><PropertyDetails property={property} images={images} media={validMedia(media)?media:null} recent={recent} similar={similar} /></PublicSiteContent>;
 }

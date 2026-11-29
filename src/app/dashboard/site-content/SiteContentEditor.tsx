@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+
 import { useState, type FormEvent } from "react";
 import { ArrowUpRight, Globe, Image as ImageIcon, Search } from "lucide-react";
 import type { CopyGroup } from "@/lib/public-site";
@@ -151,7 +153,7 @@ export default function SiteContentEditor({ initialContent, groups }: {
             </label>}
           </section>
           {active === "properties" && <p className="page-subtitle">
-            لتعديل الوحدات المعروضة، افتح <a href="/dashboard/properties" className={styles.pageLink}>إدارة الوحدات</a>.
+            لتعديل الوحدات المعروضة، افتح <Link href="/dashboard/properties" className={styles.pageLink}>إدارة الوحدات</Link>.
           </p>}
           {page && <section className={styles.media} aria-label="صورة الغلاف">
             <div className={styles.thumbnail}>
