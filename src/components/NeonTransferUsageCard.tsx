@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 type Usage = {
   usedBytes: number;
@@ -18,8 +18,11 @@ type ApiState =
   | { status: "error"; unauthorized?: boolean };
 
 const numberFormat = new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 1 });
+const percentFormat = new Intl.NumberFormat("ar-EG", { maximumFractionDigits: 4 });
 
-function formatGB(bytes: number) {
+function formatBytes(bytes: number) {
+  if (bytes < 1_000_000) return `${numberFormat.format(bytes / 1_000)} كيلوبايت`;
+  if (bytes < 1_000_000_000) return `${numberFormat.format(bytes / 1_000_000)} ميجابايت`;
   return `${numberFormat.format(bytes / 1_000_000_000)} جيجابايت`;
 }
 
@@ -32,8 +35,13 @@ function formatDate(value: string | null) {
 
 export default function NeonTransferUsageCard() {
   const [state, setState] = useState<ApiState>({ status: "loading" });
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const inFlightRef = useRef(false);
 
   const loadUsage = useCallback(async () => {
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
+    setIsRefreshing(true);
     try {
       const response = await fetch("/api/admin/neon-transfer", { cache: "no-store" });
       const payload = await response.json();
@@ -52,13 +60,25 @@ export default function NeonTransferUsageCard() {
       setState({ status: "ready", usage: payload as Usage });
     } catch {
       setState({ status: "error" });
+    } finally {
+      inFlightRef.current = false;
+      setIsRefreshing(false);
     }
   }, []);
 
   useEffect(() => {
     void loadUsage();
-    const interval = window.setInterval(() => void loadUsage(), 15 * 60 * 1000);
-    return () => window.clearInterval(interval);
+    const refreshWhenVisible = () => {
+      if (document.visibilityState === "visible") void loadUsage();
+    };
+    const interval = window.setInterval(refreshWhenVisible, 60 * 1000);
+    window.addEventListener("focus", refreshWhenVisible);
+    document.addEventListener("visibilitychange", refreshWhenVisible);
+    return () => {
+      window.clearInterval(interval);
+      window.removeEventListener("focus", refreshWhenVisible);
+      document.removeEventListener("visibilitychange", refreshWhenVisible);
+    };
   }, [loadUsage]);
 
   const cardStyle: React.CSSProperties = {
@@ -86,7 +106,7 @@ export default function NeonTransferUsageCard() {
       <section className="animate-in" style={{ ...cardStyle, borderColor: "rgba(239, 68, 68, 0.35)" }} aria-label="استهلاك نقل Neon">
         <strong style={{ color: "#fca5a5" }}>تعذر جلب استهلاك نقل Neon</strong>
         <span style={{ color: "var(--text-secondary)", fontSize: 13 }}>
-          {state.unauthorized ? "تحقق من صلاحية مفتاح Neon للوصول إلى المشروع." : "سيُعاد التحقق تلقائيًا بعد ١٥ دقيقة."}
+          {state.unauthorized ? "تحقق من صلاحية مفتاح Neon للوصول إلى المشروع." : "سيُعاد التحقق تلقائيًا خلال دقيقة."}
         </span>
         <button type="button" onClick={() => void loadUsage()} className="btn btn-sm btn-secondary" style={{ justifySelf: "start" }}>
           إعادة المحاولة
@@ -129,7 +149,7 @@ export default function NeonTransferUsageCard() {
           </div>
         </div>
         <strong style={{ color: accent, fontSize: 18 }}>
-          {formatGB(usage.usedBytes)} / {formatGB(usage.limitBytes)}
+          {formatBytes(usage.usedBytes)} / {formatBytes(usage.limitBytes)}
         </strong>
       </div>
 
@@ -138,25 +158,40 @@ export default function NeonTransferUsageCard() {
         aria-label="نسبة استهلاك نقل Neon"
         aria-valuemin={0}
         aria-valuemax={100}
-        aria-valuenow={Math.round(percent)}
+        aria-valuenow={Number(percent.toFixed(4))}
         style={{ height: 10, borderRadius: 999, background: "rgba(148, 163, 184, 0.20)", overflow: "hidden" }}
       >
         <div style={{ width: `${percent}%`, height: "100%", borderRadius: 999, background: accent, transition: "width 300ms ease" }} />
       </div>
 
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+        <span style={{ color: "var(--text-secondary)", fontSize: 12 }}>
+          {percentFormat.format(percent)}% من الحد · آخر قراءة: {new Date(usage.checkedAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
+        </span>
+        <button
+          type="button"
+          onClick={() => void loadUsage()}
+          disabled={isRefreshing}
+          className="btn btn-sm btn-secondary"
+        >
+          {isRefreshing ? "جارٍ التحديث…" : "تحديث الآن"}
+        </button>
+      </div>
+
       {reachedWarning ? (
         <div role="alert" style={{ color: "#fecaca", fontSize: 13, fontWeight: 700 }}>
-          تنبيه: وصل استهلاك النقل إلى ٤ جيجابايت. المتبقي حتى حد ٥ جيجابايت نحو {formatGB(Math.max(0, usage.limitBytes - usage.usedBytes))}.
+          تنبيه: وصل استهلاك النقل إلى ٤ جيجابايت. المتبقي حتى حد ٥ جيجابايت نحو {formatBytes(Math.max(0, usage.limitBytes - usage.usedBytes))}.
           قلّل نقل البيانات لتجنب توقف Neon.
         </div>
       ) : (
         <div style={{ color: "var(--text-secondary)", fontSize: 12 }}>
-          يظهر التنبيه عند ٤ جيجابايت. آخر قراءة: {new Date(usage.checkedAt).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" })}.
+          يظهر تنبيه الحد عند ٤ جيجابايت؛ المؤشر يعرض الاستهلاك الحالي قبلها أيضًا.
         </div>
       )}
       <div style={{ color: "var(--text-muted)", fontSize: 11 }}>
-        هذا مؤشر استخدام من API وقد لا يطابق عداد الفوترة لحظيًا؛ راجعه مع صفحة الاستهلاك في Neon.
+        القراءة من Neon API؛ الواجهة تتحقق كل دقيقة، وقد يتأخر تحديث بيانات Neon نفسها قليلًا.
       </div>
     </section>
   );
 }
+
