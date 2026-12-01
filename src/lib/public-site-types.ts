@@ -33,7 +33,12 @@ export function isSiteContentKey(value: unknown): value is SiteContentKey {
 }
 
 export function pageForSiteHref(href: string): SitePage | undefined {
-  const pathname = href.split(/[?#]/, 1)[0];
+  const pathname = href.split(/[?#]/, 1)[0].replace(/^\/(ar|en)(?=\/|$)/, "") || "/";
+  const section = pathname.split("/")[1];
+  if (["projects","developers","locations","map-search","calculators","assistant"].includes(section)) return "properties";
+  if (section === "finishing") return "finishes";
+  if (section === "news" || section === "blog") return "news";
+  if (["investment","campaign","about","careers","partners","faq","privacy","terms","cookies"].includes(section)) return "home";
   if (pathname.startsWith("/properties/")) return "properties";
   return (Object.keys(SITE_PAGES) as SitePage[]).find(page => SITE_PAGES[page].path === pathname);
 }

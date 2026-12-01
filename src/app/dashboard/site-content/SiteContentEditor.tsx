@@ -1,11 +1,12 @@
 "use client";
 
+import NavigationEditor from "./NavigationEditor";
 import Link from "next/link";
 
 import { useState, type FormEvent } from "react";
 import { ArrowUpRight, Globe, Image as ImageIcon, Search } from "lucide-react";
 import type { CopyGroup } from "@/lib/public-site";
-import { SITE_CONTENT_KEYS, SITE_PAGES, type SiteContent, type SiteContentKey } from "@/lib/public-site-types";
+import { DEFAULT_VISIBILITY, SITE_CONTENT_KEYS, SITE_PAGES, type SiteContent, type SiteContentKey } from "@/lib/public-site-types";
 import styles from "./editor.module.css";
 
 type PageContent = Record<SiteContentKey, SiteContent>;
@@ -23,6 +24,8 @@ export default function SiteContentEditor({ initialContent, groups }: {
   const [uploading, setUploading] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [conflict, setConflict] = useState(false);
+  const visibility = { ...DEFAULT_VISIBILITY };
+  for (const key of Object.keys(visibility) as (keyof typeof visibility)[]) visibility[key] = published[key].enabled;
   const draft = drafts[active];
   const isShared = active === "shared";
   const page = isShared ? null : SITE_PAGES[active];
@@ -171,6 +174,7 @@ export default function SiteContentEditor({ initialContent, groups }: {
             </div>
           </section>}
 
+          {isShared && <NavigationEditor visibility={visibility} copy={{...Object.fromEntries(groups.shared.flatMap(group => group.fields.map(field => [field.key, field.value]))), ...draft.overrides}} disabled={busy} onChange={(key,value) => setText(key,value,"")}/>}
           <label className={styles.search}>
             <Search size={16} aria-hidden />
             <input className="input" type="search" value={query} placeholder="ابحث عن نص داخل الصفحة"

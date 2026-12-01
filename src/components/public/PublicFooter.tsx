@@ -1,15 +1,14 @@
 "use client";
 
 import { useSiteText, usePublicSite, SiteLink as Link } from "@/components/public/PublicSiteContent";
-import {visitorTools} from "@/lib/public-tools";
-import {sections} from "@/lib/editorial-sections";
+import { navigationItems } from "@/lib/site-navigation";
 import React from "react";
 
 import { Building2, MapPin, Phone, MessageCircle, ShieldCheck } from "lucide-react";
 
 export default function PublicFooter() {
   const text = useSiteText(true);
-  const { contact,locale } = usePublicSite();
+  const { contact,locale,shared } = usePublicSite();
   return (
     <footer className="public-unified-footer">
       <div className="portal-container footer-content-grid">
@@ -31,12 +30,9 @@ export default function PublicFooter() {
         {/* Quick Nav Col */}
         <div className="footer-links-group">
           <div className="footer-group-title">{text("footer.text4")}</div>
-          <Link href="/" className="footer-nav-link">{text("footer.text5")}</Link>
-          <Link href="/properties" className="footer-nav-link">{text("footer.text6")}</Link>
-          <Link href="/portfolio" className="footer-nav-link">{text("footer.text7")}</Link>
-          <Link href="/sell" className="footer-nav-link">{text("footer.text8")}</Link>
-          <Link href="/contact" className="footer-nav-link">{text("footer.text9")}</Link>
-          {Object.entries({...visitorTools,...sections}).map(([path,title])=><Link key={path} href={`/${locale}/${path}`} className="footer-nav-link">{title[locale==="en"?1:0]}</Link>)}
+          {navigationItems(shared, locale, "footer").filter(item => item.options.footer).map(item => (
+            <Link key={item.key} href={item.href} className="footer-nav-link">{item.label}</Link>
+          ))}
         </div>
 
         {/* Services Col */}

@@ -10,34 +10,19 @@ import {
   Menu,
   X,
 } from "lucide-react";
-import { sections } from "@/lib/editorial-sections";
-import { visitorTools } from "@/lib/public-tools";
+import { navigationItems, navigationGroups } from "@/lib/site-navigation";
 import DarakMark from "./DarakMark";
 import MobileBottomNav from "./MobileBottomNav";
 
-const destinations = { ...visitorTools, ...sections };
-const groups = [
-  { title: ["العقارات", "Real estate"], paths: ["map-search", "assistant", "projects", "developers", "locations"] },
-  { title: ["الخدمات والاستثمار", "Services and investment"], paths: ["finishing", "calculators", "investment", "campaign"] },
-  { title: ["أخبار دارك", "DARAK publications"], paths: ["news", "blog"] },
-  { title: ["عن الشركة", "Company"], paths: ["about", "partners", "careers", "faq", "privacy", "terms", "cookies"] },
-] as const;
-
 export default function PublicHeader() {
   const text = useSiteText(true);
-  const { contact, canView, locale } = usePublicSite();
+  const { contact, canView, locale, shared } = usePublicSite();
   const router = useRouter();
   const pathname = usePathname().replace(/^\/(?:ar|en)(?=\/|$)/,"") || "/";
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
-  // Equal-weight concise nav tabs
-  const navTabs = [
-    { label: text("header.navTabs1_label"), href: "/" },
-    { label: text("header.navTabs2_label"), href: "/properties" },
-    { label: text("header.navTabs3_label"), href: "/portfolio" },
-    { label: text("header.navTabs4_label"), href: "/sell" },
-    { label: text("header.navTabs5_label"), href: "/contact" },
-  ];
+  const links = navigationItems(shared, locale).filter(item => item.options.header && canView(item.href));
+  const navTabs = links.filter(item => item.options.group === 0);
 
   return (
     <><header className="public-header-navbar" onKeyDown={event => {
@@ -127,13 +112,13 @@ export default function PublicHeader() {
                 </Link>
               );
             })}
-            {groups.map(group => (
-              <section key={group.title[1]}>
-                <h2>{group.title[locale === "en" ? 1 : 0]}</h2>
-                {group.paths.map(path => (
-                  <Link key={path} href={`/${locale}/${path}`} onClick={() => setMobileMenuOpen(false)}
-                    aria-current={pathname === "/" + path ? "page" : undefined} className="mobile-nav-link">
-                    {destinations[path][locale === "en" ? 1 : 0]}
+            {navigationGroups.slice(1).map((group, index) => links.some(item => item.options.group === index + 1) && (
+              <section key={group[1]}>
+                <h2>{group[locale === "en" ? 1 : 0]}</h2>
+                {links.filter(item => item.options.group === index + 1).map(item => (
+                  <Link key={item.id} href={item.href} onClick={() => setMobileMenuOpen(false)}
+                    aria-current={pathname === "/" + item.id ? "page" : undefined} className="mobile-nav-link">
+                    {item.label}
                   </Link>
                 ))}
               </section>

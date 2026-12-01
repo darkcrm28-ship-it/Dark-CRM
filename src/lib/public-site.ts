@@ -1,4 +1,5 @@
 import { websiteDb } from "./website-db";
+import { navFields, decodeOptions } from "./site-navigation";
 import english from "./public-site-en.json";
 import { cookies } from "next/headers";
 import { cache } from "react";
@@ -24,6 +25,8 @@ export const siteCopyGroups = Object.fromEntries(SITE_CONTENT_KEYS.map(key =>
 const defaultCopy = Object.fromEntries(SITE_CONTENT_KEYS.map(key => [
   key, Object.fromEntries(siteCopyGroups[key].flatMap(group => group.fields.map(field => [field.key, field.value]))),
 ])) as Record<SiteContentKey, SiteCopy>;
+
+for (const field of navFields) defaultCopy.shared[field] = "";
 
 const SITE_CACHE_KEY = "site-content-d1-v1";
 const EMPTY_SITE_CONTENT: SiteContent = { enabled: true, revision: 0, overrides: {}, heroImage: "" };
@@ -72,6 +75,7 @@ export function parseSiteContentUpdate(key: SiteContentKey, input: unknown): Sit
   for (const [field, value] of Object.entries(input.overrides)) {
     if (!Object.prototype.hasOwnProperty.call(defaultCopy[key], field) ||
       typeof value !== "string" || value.length > 2000 || value.includes("\u0000")) return null;
+    if (key === "shared" && navFields.includes(field) && !decodeOptions(value)) return null;
     if (key === "contact" && contactLinks[field] && !contactLinks[field](value)) return null;
     if (value !== defaultCopy[key][field]) overrides[field] = value;
   }
