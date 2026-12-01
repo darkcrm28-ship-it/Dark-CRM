@@ -33,50 +33,101 @@ export default async function UserProfilePage({ params }: { params: Promise<{ id
     return <div className="p-8">المستخدم غير موجود.</div>;
   }
 
-  // Fetch stats and related data
-  const customers = await prisma.customer.findMany({
-    where: { assignedToId: user.id },
-    orderBy: { createdAt: "desc" },
-    include: { project: true }
-  });
+  // Fetch only what the profile displays, and aggregate the totals in the database.
+  const customerWhere = { assignedToId: user.id };
+  const dealWhere = { salesRepId: user.id };
+  const reminderWhere = { userId: user.id };
 
-  const deals = await prisma.deal.findMany({
-    where: { salesRepId: user.id },
-    orderBy: { createdAt: "desc" },
-    include: { customer: true }
-  });
+  const [
+    totalCustomers,
+    customers,
+    totalDeals,
+    salesValueRows,
+    commissionAggregate,
+    reminderStatusCounts,
+    deals,
+    reminders,
+    interactions,
+  ] = await Promise.all([
+    prisma.customer.count({ where: customerWhere }),
+    prisma.customer.findMany({
+      where: customerWhere,
+      orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+      take: 10,
+      select: { id: true, name: true, phone: true, type: true, status: true },
+    }),
+    prisma.deal.count({ where: dealWhere }),
+    prisma.$queryRaw<Array<{ totalSalesValue: number }>>`
+      SELECT COALESCE(
+        SUM(COALESCE(NULLIF("finalPrice", 0), "value")),
+        0
+      )::float8 AS "totalSalesValue"
+      FROM "Deal"
+      WHERE "salesRepId" = ${user.id}
+    `,
+    prisma.commission.aggregate({
+      where: { userId: user.id },
+      _sum: { amount: true },
+    }),
+    prisma.reminder.groupBy({
+      by: ["status"],
+      where: reminderWhere,
+      _count: { _all: true },
+    }),
+    prisma.deal.findMany({
+      where: dealWhere,
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      select: {
+        id: true,
+        finalPrice: true,
+        value: true,
+        commissionAmt: true,
+        createdAt: true,
+        customer: { select: { name: true } },
+      },
+    }),
+    prisma.reminder.findMany({
+      where: reminderWhere,
+      orderBy: { dueDate: "desc" },
+      take: 5,
+      select: {
+        id: true,
+        title: true,
+        dueDate: true,
+        status: true,
+        customer: { select: { name: true } },
+      },
+    }),
+    prisma.interaction.findMany({
+      where: { userId: user.id },
+      orderBy: { createdAt: "desc" },
+      take: 20,
+      select: {
+        id: true,
+        type: true,
+        notes: true,
+        createdAt: true,
+        customer: { select: { name: true } },
+      },
+    }),
+  ]);
 
-  const reminders = await prisma.reminder.findMany({
-    where: { userId: user.id },
-    orderBy: { dueDate: "desc" },
-    include: { customer: true }
-  });
-
-  const commissions = await prisma.commission.findMany({
-    where: { userId: user.id },
-    orderBy: { createdAt: "desc" }
-  });
-
-  const interactions = await prisma.interaction.findMany({
-    where: { userId: user.id },
-    orderBy: { createdAt: "desc" },
-    take: 20,
-    include: { customer: true }
-  });
-
-  // Calculate KPIs
-  const totalDeals = deals.length;
-  const totalSalesValue = deals.reduce((sum, d) => sum + (d.finalPrice || d.value || 0), 0);
-  const totalCommissions = commissions.reduce((sum, c) => sum + (c.amount || 0), 0);
-  const conversionRate = customers.length > 0 ? ((totalDeals / customers.length) * 100).toFixed(1) : 0;
-
-  const completedReminders = reminders.filter(r => r.status === "COMPLETED").length;
-  const pendingReminders = reminders.filter(r => r.status === "PENDING").length;
+  const totalSalesValue = salesValueRows[0]?.totalSalesValue ?? 0;
+  const totalCommissions = commissionAggregate._sum.amount ?? 0;
+  const conversionRate = totalCustomers > 0
+    ? ((totalDeals / totalCustomers) * 100).toFixed(1)
+    : 0;
+  const completedReminders =
+    reminderStatusCounts.find((item) => item.status === "COMPLETED")?._count._all ?? 0;
+  const pendingReminders =
+    reminderStatusCounts.find((item) => item.status === "PENDING")?._count._all ?? 0;
 
   return (
     <UserProfileClient
       user={user}
       customers={customers}
+      totalCustomers={totalCustomers}
       deals={deals}
       reminders={reminders}
       interactions={interactions}
