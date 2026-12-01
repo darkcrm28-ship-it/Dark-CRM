@@ -11,7 +11,7 @@ const latestCustomerInteraction = {
 } satisfies Prisma.Customer$interactionsArgs;
 
 const customerSearchFields = {
-  id: true, code: true, name: true, phone: true, status: true, area: true,
+  id: true, code: true, name: true, phone: true, type: true, status: true, area: true,
   projectId: true, projectName: true, unitNumber: true, buildingNumber: true, floor: true,
   askingPrice: true, createdAt: true, lastInteractionAt: true, leadScore: true,
   bedrooms: true, bathrooms: true, unitSize: true, finishing: true, paperworkStatus: true,
