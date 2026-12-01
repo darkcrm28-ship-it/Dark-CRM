@@ -56,7 +56,7 @@ export function usePublicHeroStyle(gradient = true) {
   if (!heroImage) return undefined;
   const cover = `url("${heroImage}")`;
   return {
-    backgroundImage: gradient ? `linear-gradient(180deg, rgba(6, 12, 21, .76), rgba(6, 12, 21, .86)), ${cover}` : cover,
+    backgroundImage: gradient ? `linear-gradient(180deg, rgba(250, 248, 242, .88), rgba(250, 248, 242, .95)), ${cover}` : cover,
     backgroundSize: "cover",
     backgroundPosition: "center",
   };

@@ -2074,33 +2074,33 @@
 }
 
 /* Public homepage: limestone, olive and Mediterranean daylight. */
-.darak-home { background:#faf8f2; color:#26372d; }
+.public-portal-root { background:#faf8f2; color:#26372d; }
 .darak-header-mark { width:46px; mix-blend-mode:multiply; }
-.darak-home .public-header-navbar,.darak-home .mobile-nav-drawer,.darak-home .mobile-bottom-nav-bar { background:#fffdf8; border-color:#d9d4bf; }
-.darak-home .brand-primary-name,.darak-home .unified-nav-tab,.darak-home .mobile-hamburger-btn,.darak-home .bottom-nav-item,.darak-home .mobile-nav-link { color:#344537; }
-.darak-home .brand-sub-tag,.darak-home .section-subtitle { color:#5b685a; }
-.darak-home .gold-shimmer-text { background:none; -webkit-text-fill-color:#796026; color:#796026; }
+.public-portal-root .public-header-navbar,.public-portal-root .mobile-nav-drawer,.public-portal-root .mobile-bottom-nav-bar { background:#fffdf8; border-color:#d9d4bf; }
+.public-portal-root .brand-primary-name,.public-portal-root .unified-nav-tab,.public-portal-root .mobile-hamburger-btn,.public-portal-root .bottom-nav-item,.public-portal-root .mobile-nav-link { color:#344537; }
+.public-portal-root .brand-sub-tag,.public-portal-root .section-subtitle { color:#5b685a; }
+.public-portal-root .gold-shimmer-text { background:none; -webkit-text-fill-color:#796026; color:#796026; }
 .darak-hero { position:relative; overflow:hidden; isolation:isolate; display:grid; align-items:center; min-height:clamp(480px,70vh,700px); }
 .darak-hero-photo,.darak-hero-wash { position:absolute; inset:0; width:100%; height:100%; z-index:-2; object-fit:cover; }
 .darak-hero-wash { z-index:-1; background:linear-gradient(270deg,#faf7ed 4%,rgba(250,247,237,.92) 26%,rgba(250,247,237,.35) 52%,transparent 80%); }
 .darak-hero-inner { padding-block:56px 110px; }
 .darak-hero-copy { max-width:540px; }
-.darak-home .cinematic-hero-headline { color:#263b30; font-size:clamp(32px,4.2vw,64px); text-align:start; line-height:1.25; margin:0 0 1rem; text-shadow:none; }
-.darak-home .cinematic-hero-subtext { color:#34483a; font-size:1rem; line-height:1.85; text-align:start; margin:0 0 1.35rem; }
-.darak-home .hero-floating-search-box { margin:0; padding:6px; border:1px solid #a29d84; background:#fffefa; width:100%; display:flex; gap:5px; }
-.darak-home .hero-search-inner-input { color:#2c392d; min-width:0; }
-.darak-home .hero-search-inner-input::placeholder { color:#596659; }
-.darak-home .hero-search-action-btn,.darak-home .btn-consultation-gold { background:#364e3d; color:white; border-color:#364e3d; }
-.darak-home .hero-actions-row { justify-content:flex-start; }
-.darak-home .hero-actions-row a { font-size:.83rem; }
-.darak-home .btn-secondary-white { background:#fffdf7; border-color:#aaa38b; color:#344537; }
+.public-portal-root .cinematic-hero-headline { color:#263b30; font-size:clamp(32px,4.2vw,64px); text-align:start; line-height:1.25; margin:0 0 1rem; text-shadow:none; }
+.public-portal-root .cinematic-hero-subtext { color:#34483a; font-size:1rem; line-height:1.85; text-align:start; margin:0 0 1.35rem; }
+.public-portal-root .hero-floating-search-box { margin:0; padding:6px; border:1px solid #a29d84; background:#fffefa; width:100%; display:flex; gap:5px; }
+.public-portal-root .hero-search-inner-input { color:#2c392d; min-width:0; }
+.public-portal-root .hero-search-inner-input::placeholder { color:#596659; }
+.public-portal-root .hero-search-action-btn,.public-portal-root .btn-consultation-gold { background:#364e3d; color:white; border-color:#364e3d; }
+.public-portal-root .hero-actions-row { justify-content:flex-start; }
+.public-portal-root .hero-actions-row a { font-size:.83rem; }
+.public-portal-root .btn-secondary-white { background:#fffdf7; border-color:#aaa38b; color:#344537; }
 .darak-slide-bar { position:absolute; inset:auto 0 0; min-height:58px; display:flex; justify-content:space-between; align-items:center; gap:12px; padding:5px max(5vw,18px); background:rgba(250,248,240,.94); border-block:1px solid #d8d3bf; color:#334738; }
 .darak-controls { display:flex; align-items:center; gap:10px; }
 .darak-controls button { display:grid; place-items:center; width:44px; height:44px; border:1px solid #b5baa8; background:#fffdf7; border-radius:50%; color:inherit; cursor:pointer; }
-.darak-home .developers-strip-card,.darak-home .square-property-box,.darak-home .pillar-glass-card,.darak-home .sell-unit-glass-banner,.darak-home .sell-preview-card,.darak-home .preview-inner-box { background:#fffdf8; border:1px solid #dbd7c7; box-shadow:none; }
-.darak-home :is(.section-title-large,.sell-title,.pillar-card-title,.square-project-title,.developers-strip-card .text-white,.sell-preview-card .text-white) {color:#263b30;}
-.darak-home :is(.pillar-card-desc,.sell-desc,.square-location-row,.financial-label,.text-slate-400) {color:#56685d;}
-.darak-home :is(.developers-strip-title,.pillar-card-link,.financial-price,.section-tag,.spec-badge) {color:#6b582f;}
+.public-portal-root .developers-strip-card,.public-portal-root .square-property-box,.public-portal-root .pillar-glass-card,.public-portal-root .sell-unit-glass-banner,.public-portal-root .sell-preview-card,.public-portal-root .preview-inner-box { background:#fffdf8; border:1px solid #dbd7c7; box-shadow:none; }
+.public-portal-root :is(.section-title-large,.sell-title,.pillar-card-title,.square-project-title,.developers-strip-card .text-white,.sell-preview-card .text-white) {color:#263b30;}
+.public-portal-root :is(.pillar-card-desc,.sell-desc,.square-location-row,.financial-label,.text-slate-400) {color:#56685d;}
+.public-portal-root :is(.developers-strip-title,.pillar-card-link,.financial-price,.section-tag,.spec-badge) {color:#6b582f;}
 .darak-estimate { margin-block:48px; padding-block:30px; background:#edf1e8; border-block:1px solid #bac6b7; }
 .darak-estimate h2 {font-size:1.6rem;color:#263b30;}
 .estimate-fields { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:12px; margin-block:20px; }
@@ -2113,15 +2113,15 @@
   .darak-hero-inner {padding:24px 18px 16px;}
   .darak-hero-copy {max-width:none;}
   .darak-slide-bar {position:relative;width:100%;}
-  .darak-home .hero-actions-row {display:flex;flex-wrap:wrap;}
-  .darak-home .hero-actions-row a {width:auto;}
-  .darak-home .hero-search-inner-input {font-size:16px;}
+  .public-portal-root .hero-actions-row {display:flex;flex-wrap:wrap;}
+  .public-portal-root .hero-actions-row a {width:auto;}
+  .public-portal-root .hero-search-inner-input {font-size:16px;}
   .darak-estimate {padding-inline:18px;}
 }
 .darak-language { padding:6px; border:0; color:inherit; background:transparent; cursor:pointer; font:inherit; }
 [lang="en"] .darak-hero-wash { background:linear-gradient(90deg,#faf7ed 2%,rgba(250,247,237,.92) 27%,rgba(250,247,237,.32) 53%,transparent 80%); }
 .hero-purpose { flex:0 0 auto; background:#f2f0e6; color:#344537; border:0; padding:0 8px; border-radius:6px; }
-.darak-home .search-input-col {min-width:0;}
+.public-portal-root .search-input-col {min-width:0;}
 .darak-property {padding-block:36px 70px;max-width:1000px;}
 .darak-property h1 {font-size:clamp(2rem,5vw,4rem);margin-block:12px;}
 .darak-property figure {margin:20px 0;}
@@ -2145,7 +2145,7 @@
 .darak-guides a {font-weight:bold;color:#344e3d;}
 .darak-article-body {white-space:pre-line;max-width:65ch;font-size:1.1rem;line-height:1.9;margin-block:22px;}
 @media(max-width:1024px){
-  .darak-home .mobile-bottom-nav-bar {background:#fffdf8 !important;box-shadow:0 -2px 12px #27352512 !important;}
+  .public-portal-root .mobile-bottom-nav-bar {background:#fffdf8 !important;box-shadow:0 -2px 12px #27352512 !important;}
 }
 .darak-search-assistant {margin-block:12px;padding:10px 14px;border:1px solid #b7b79e;border-radius:6px;background:#fffdf8;color:#344537;}
 .darak-search-assistant summary,.darak-search-assistant button {cursor:pointer;}
@@ -2158,3 +2158,36 @@
 
 .darak-watermarked { position:relative; }
 .darak-watermarked span { position:absolute; bottom:1rem; inset-inline-end:1rem; color:white; background:#183532a6; padding:.32rem .7rem; letter-spacing:.16em; border-radius:.35rem; pointer-events:none; }
+
+/* Shared surfaces for the public site, including the original catalog and forms. */
+.public-portal-root {
+  --bg-card: #fffdf8;
+  --bg-main: #faf8f2;
+  --bg-secondary: #f1eee4;
+  --text-primary: #26372d;
+  --text-muted: #536358;
+}
+.public-portal-root :is(.catalog-hero-header,.portfolio-hero-banner,.sell-page-hero,.contact-page-hero,.public-unified-footer) {
+  background-color: #f1eee4;
+  background-image: none;
+  border-color: #d9d4bf;
+}
+.public-portal-root :is(.catalog-filter-card,.catalog-empty-card,.milestone-box-card,.developer-card-item,.spec-card,.portfolio-cta-banner,.guarantee-box,.sell-form-wrapper-card,.contact-direct-card,.dedicated-contact-form-card,.privacy-reassurance-box,.images-uploader-wrap) {
+  background: #fffdf8;
+  border-color: #d9d4bf;
+  box-shadow: 0 4px 20px #26372d0c;
+}
+.public-portal-root :is(.catalog-main-title,.portfolio-main-heading,.milestone-label,.dev-name,.spec-title,.cta-banner-title,.contact-column-title,.guarantee-title,.form-card-title-lg,.direct-card-val,.footer-group-title,.text-white,.form-field label) {color: #26372d;}
+.public-portal-root :is(.portfolio-subheading,.catalog-sub-desc,.spec-desc,.milestone-desc,.direct-card-label,.direct-card-sub,.guarantee-desc,.cta-banner-sub,.footer-company-mission,.footer-nav-link,.footer-contact-row,.footer-bottom-subbar,.filter-select-wrap label,.text-muted,.text-slate-300) {color: #536358;}
+.public-portal-root :is(.portal-input,.catalog-search-input,.catalog-select,.catalog-select option) {background:#fffefa; color:#26372d; border-color:#abb4a6;}
+.public-portal-root :is(.text-gold,.milestone-value,.form-section-divider-title,.catalog-counter-pill strong) {color:#755c28;}
+.public-portal-root .darak-menu-toggle {display:inline-flex;align-items:center;gap:.35rem;border:1px solid #b4bdae;border-radius:.5rem;padding:.55rem;background:#fffdf8;color:#344537;cursor:pointer;font:inherit;}
+.public-portal-root .darak-site-menu {position:absolute;inset-inline:0;top:100%;max-height:calc(100dvh - 9rem);overflow-y:auto;overscroll-behavior:contain;background:#fffdf8;color:#26372d;border-bottom:1px solid #d9d4bf;box-shadow:0 8px 16px #26372d18;}
+.darak-site-menu .mobile-drawer-inner {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(12rem,100%),1fr));gap:.6rem 1rem;padding-block:1rem;align-items:start;}
+.darak-site-menu h2 {font-size:.98rem;margin:.6rem 0;color:#26372d;}
+.darak-site-menu .mobile-nav-link {display:block;color:#344537;padding:.5rem;border-radius:.35rem;}
+.darak-site-menu a:hover,.darak-site-menu a[aria-current="page"] {background:#e9ecdf;}
+@media (max-width:600px) {
+  .darak-menu-toggle span {display:none;}
+  .public-header-actions {gap:.25rem;}
+}

@@ -10,8 +10,18 @@ import {
   Menu,
   X,
 } from "lucide-react";
+import { sections } from "@/lib/editorial-sections";
+import { visitorTools } from "@/lib/public-tools";
 import DarakMark from "./DarakMark";
 import MobileBottomNav from "./MobileBottomNav";
+
+const destinations = { ...visitorTools, ...sections };
+const groups = [
+  { title: ["العقارات", "Real estate"], paths: ["map-search", "assistant", "projects", "developers", "locations"] },
+  { title: ["الخدمات والاستثمار", "Services and investment"], paths: ["finishing", "calculators", "investment", "campaign"] },
+  { title: ["أخبار دارك", "DARAK publications"], paths: ["news", "blog"] },
+  { title: ["عن الشركة", "Company"], paths: ["about", "partners", "careers", "faq", "privacy", "terms", "cookies"] },
+] as const;
 
 export default function PublicHeader() {
   const text = useSiteText(true);
@@ -30,7 +40,12 @@ export default function PublicHeader() {
   ];
 
   return (
-    <><header className="public-header-navbar">
+    <><header className="public-header-navbar" onKeyDown={event => {
+      if (event.key === "Escape" && mobileMenuOpen) {
+        setMobileMenuOpen(false);
+        event.currentTarget.querySelector<HTMLButtonElement>(".darak-menu-toggle")?.focus();
+      }
+    }}>
       <div className="portal-container nav-inner-wrap">
         {/* Brand with Transparent Custom Logo */}
         <Link href={["/", "/properties", "/portfolio", "/sell", "/contact"].find(canView) ?? "/login"} className="public-brand-link">
@@ -84,17 +99,20 @@ export default function PublicHeader() {
           {/* Mobile Menu Button */}
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="mobile-hamburger-btn"
+            type="button"
+            aria-expanded={mobileMenuOpen}
+            aria-controls="darak-site-menu"
+            className="darak-menu-toggle"
             aria-label={text("header.text7")}
           >
-            {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+            {mobileMenuOpen ? <X size={19} /> : <Menu size={19} />}<span>{locale === "ar" ? "الأقسام" : "Sections"}</span>
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
-        <div className="mobile-nav-drawer animate-in">
+        <nav id="darak-site-menu" aria-label={locale === "ar" ? "أقسام الموقع" : "Site sections"} className="darak-site-menu">
           <div className="portal-container mobile-drawer-inner">
             {navTabs.map((tab) => {
               const isActive = pathname === tab.href;
@@ -109,6 +127,17 @@ export default function PublicHeader() {
                 </Link>
               );
             })}
+            {groups.map(group => (
+              <section key={group.title[1]}>
+                <h2>{group.title[locale === "en" ? 1 : 0]}</h2>
+                {group.paths.map(path => (
+                  <Link key={path} href={`/${locale}/${path}`} onClick={() => setMobileMenuOpen(false)}
+                    aria-current={pathname === "/" + path ? "page" : undefined} className="mobile-nav-link">
+                    {destinations[path][locale === "en" ? 1 : 0]}
+                  </Link>
+                ))}
+              </section>
+            ))}
             <div className="mobile-drawer-cta-row">
               <Link
                 href="/contact"
@@ -117,7 +146,7 @@ export default function PublicHeader() {
               >{text("header.text8")}</Link>
             </div>
           </div>
-        </div>
+        </nav>
       )}
 
       {/* Modern Fixed Bottom Navigation Bar for Mobile */}
