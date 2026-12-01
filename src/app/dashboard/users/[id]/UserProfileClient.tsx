@@ -3,8 +3,38 @@
 import React, { useState } from "react";
 import Link from "next/link";
 
-export default function UserProfileClient({ user, customers, deals, reminders, interactions, kpis }: any) {
+export default function UserProfileClient({ user, customers, totalCustomers, deals, reminders, interactions, kpis }: any) {
   const [activeTab, setActiveTab] = useState("overview");
+  const [visibleCustomers, setVisibleCustomers] = useState(customers);
+  const [customersPage, setCustomersPage] = useState(1);
+  const [loadingMoreCustomers, setLoadingMoreCustomers] = useState(false);
+  const [customerLoadError, setCustomerLoadError] = useState("");
+
+  const loadMoreCustomers = async () => {
+    if (loadingMoreCustomers || visibleCustomers.length >= totalCustomers) return;
+
+    setLoadingMoreCustomers(true);
+    setCustomerLoadError("");
+    try {
+      const nextPage = customersPage + 1;
+      const query = new URLSearchParams({
+        staff: user.id,
+        page: String(nextPage),
+        limit: "10",
+        summary: "1",
+      });
+      const response = await fetch(`/api/customers?${query.toString()}`, { cache: "no-store" });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "تعذر تحميل العملاء.");
+
+      setVisibleCustomers((current: any[]) => [...current, ...data.customers]);
+      setCustomersPage(nextPage);
+    } catch (error: any) {
+      setCustomerLoadError(error.message || "تعذر تحميل العملاء.");
+    } finally {
+      setLoadingMoreCustomers(false);
+    }
+  };
 
   const handlePrint = () => {
     window.print();
@@ -153,7 +183,7 @@ export default function UserProfileClient({ user, customers, deals, reminders, i
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
           {/* Recent Deals */}
           <div className="card">
-            <h3 style={{ margin: "0 0 16px", fontSize: 16, borderBottom: "1px solid var(--border-subtle)", paddingBottom: 12 }}>أحدث الصفقات المغلقة ({deals.length})</h3>
+            <h3 style={{ margin: "0 0 16px", fontSize: 16, borderBottom: "1px solid var(--border-subtle)", paddingBottom: 12 }}>أحدث الصفقات المغلقة ({kpis.totalDeals})</h3>
             {deals.length === 0 ? <div className="empty-state">لم يتم إغلاق أي صفقات بعد.</div> : (
               <table className="table">
                 <thead><tr><th>العميل</th><th>القيمة</th><th>العمولة</th><th>التاريخ</th></tr></thead>
@@ -173,12 +203,12 @@ export default function UserProfileClient({ user, customers, deals, reminders, i
 
           {/* Assigned Customers */}
           <div className="card">
-            <h3 style={{ margin: "0 0 16px", fontSize: 16, borderBottom: "1px solid var(--border-subtle)", paddingBottom: 12 }}>العملاء التابعين للموظف ({customers.length})</h3>
-            {customers.length === 0 ? <div className="empty-state">لا يوجد عملاء مخصصين لهذا الموظف.</div> : (
+            <h3 style={{ margin: "0 0 16px", fontSize: 16, borderBottom: "1px solid var(--border-subtle)", paddingBottom: 12 }}>العملاء التابعين للموظف ({totalCustomers})</h3>
+            {totalCustomers === 0 ? <div className="empty-state">لا يوجد عملاء مخصصين لهذا الموظف.</div> : (
               <table className="table">
                 <thead><tr><th>الاسم</th><th>النوع</th><th>الحالة</th></tr></thead>
                 <tbody>
-                  {customers.slice(0, 5).map((c: any) => (
+                  {visibleCustomers.map((c: any) => (
                     <tr key={c.id}>
                       <td>
                         <div style={{ fontWeight: 600 }}>{c.name}</div>
@@ -191,10 +221,19 @@ export default function UserProfileClient({ user, customers, deals, reminders, i
                 </tbody>
               </table>
             )}
-            {customers.length > 5 && (
+            {visibleCustomers.length < totalCustomers && (
               <div style={{ textAlign: "center", marginTop: 12 }}>
-                <Link href="/dashboard/customers" className="btn btn-ghost btn-sm no-print">عرض كل العملاء ←</Link>
+                <button
+                  onClick={loadMoreCustomers}
+                  disabled={loadingMoreCustomers}
+                  className="btn btn-ghost btn-sm no-print"
+                >
+                  {loadingMoreCustomers ? "جاري تحميل 10 عملاء..." : "تحميل 10 عملاء آخرين"}
+                </button>
               </div>
+            )}
+            {customerLoadError && (
+              <div className="alert alert-error" style={{ marginTop: 12 }}>{customerLoadError}</div>
             )}
           </div>
         </div>
