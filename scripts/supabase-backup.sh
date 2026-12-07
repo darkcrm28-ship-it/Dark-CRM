@@ -43,10 +43,26 @@ esac
 # A tiny database query runs several times a day to reduce the chance that the
 # free Supabase project is paused for inactivity. Free-tier providers do not
 # guarantee that this prevents pausing.
-psql "$DARK_CRM_SUPABASE_URL" -XAtw -v ON_ERROR_STOP=1 -c 'SELECT 1' >/dev/null 2>&1 || {
-  echo "Supabase keep-alive query failed; no backup was attempted." >&2
+if ! connection_error=$(LC_ALL=C psql "$DARK_CRM_SUPABASE_URL" -XAtw -v ON_ERROR_STOP=1 -c 'SELECT 1' 2>&1 >/dev/null); then
+  # psql can include connection details in errors. Never print its output.
+  case "$target_host" in
+    *.pooler.supabase.com) endpoint_type=shared_pooler ;;
+    *) endpoint_type=direct ;;
+  esac
+  case "$connection_error" in
+    *"password authentication failed"*|*"no password supplied"*) reason=authentication ;;
+    *"Tenant or user not found"*|*"tenant or user not found"*|*"role "*" does not exist"*) reason=role_or_pooler_tenant ;;
+    *"could not translate host name"*|*"Name or service not known"*|*"Temporary failure in name resolution"*) reason=dns ;;
+    *"certificate verify failed"*|*"SSL error"*|*"server does not support SSL"*) reason=tls ;;
+    *"Network is unreachable"*|*"No route to host"*) reason=network_route ;;
+    *"Connection timed out"*|*"timeout expired"*) reason=timeout ;;
+    *"Connection refused"*) reason=connection_refused ;;
+    *) reason=unclassified ;;
+  esac
+  printf 'Supabase keep-alive query failed; no backup was attempted (endpoint=%s, category=%s).\n' "$endpoint_type" "$reason" >&2
   exit 1
-}
+fi
+unset connection_error
 
 if [ "${RUN_BACKUP:-false}" != "true" ]; then
   echo "Supabase keep-alive succeeded; no backup was requested by this schedule."
